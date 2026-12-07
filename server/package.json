@@ -20,8 +20,11 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "cheerio": "^1.2.0",
     "express": "^5.2.1",
     "ipaddr.js": "^2.5.0",
+    "jsdom": "^29.1.1",
     "multer": "^2.4.0",
     "pdfjs-dist": "^6.4.299",
     "undici": "^7.30.1",
