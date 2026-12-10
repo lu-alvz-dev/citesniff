@@ -162,7 +162,7 @@ A quotation that does not exist in the source or violates the word-count require
 
 **src/routes/sources.ts** defines two endpoints responsible for PDF source processing.
 
-1. PDF file upload
+1 PDF file upload
 
 ```text
 POST /api/sources/pdf
@@ -202,7 +202,7 @@ HTTP responses include:
 
 422: PDF text extraction failed.
 
-1. PDF retrieval through a URL
+2 PDF retrieval through a URL
 
 ```text
 POST /api/sources/url
@@ -261,9 +261,12 @@ HTTP GET /health
         ↓
     JSON response
         ↓
-{ "status": "ok" }```
+{ "status": "ok" }
+````
+
 ### Evidence Verification
-```text
+
+````text
 HTTP POST /api/evidence/verify
         ↓
     Express
