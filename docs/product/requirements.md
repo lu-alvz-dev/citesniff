@@ -6,9 +6,14 @@
 
 The system must allow users to enter text that is 100 to 300 words long.
 
-### 02 — PDF Source
+### 02 — PDF Source Input
 
-The system must take, read, or support PDF files as input
+The system must accept PDF sources through either of the following input methods:
+
+- Uploading a PDF file.
+- Providing a direct HTTP or HTTPS URL that resolves to a PDF document.
+
+The system must extract the PDF text from either input method.
 
 ### 03 — Website Source
 
