@@ -733,15 +733,15 @@ The current unit tests cover:
 
 #### PDF Extraction
 
-Text reconstruction.
+- Text reconstruction.
 
-Word separation.
+- Word separation.
 
-Line-break preservation.
+- Line-break preservation.
 
-Page-number preservation.
+- Page-number preservation.
 
-Invalid PDF rejection.
+- Invalid PDF rejection.
 
 ### Integration Tests
 
