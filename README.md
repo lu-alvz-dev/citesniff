@@ -2,9 +2,7 @@
 
 > **Follow the evidence.**
 
-CiteSniff is an evidence-first AI research assistant designed to help users find verifiable supporting evidence for academic writing.
-
-The application analyzes a user-provided text, identifies relevant claims and concepts, searches a user-provided PDF or website, retrieves supporting evidence from the original source, and generates an APA 7 parenthetical citation and bibliographic reference.
+CiteSniff is an evidence-first research assistant in development, intended to help users find verifiable supporting evidence for academic writing. Its planned workflow is to analyze user-provided text, locate relevant passages in supplied sources, verify quotations against the original material, and prepare APA 7 citation information. The current implementation focuses on PDF ingestion, text extraction, and quotation verification.
 
 The central principle of CiteSniff is simple:
 
@@ -28,7 +26,7 @@ CiteSniff is designed to address this problem by making source traceability a co
 
 ## Solution
 
-CiteSniff follows an evidence-first workflow:
+The intended evidence-first workflow is:
 
 ```text
 User Text
@@ -73,172 +71,115 @@ The initial quotation requirements are:
 
 ## Initial Features
 
-### Source Processing
+### Implemented
 
-- PDF document ingestion.
-- Public website ingestion.
-- Text extraction.
-- PDF page preservation.
-- Website content extraction.
+- PDF file upload and text extraction.
+- PDF retrieval from a user-provided HTTP or HTTPS URL.
+- PDF page-number preservation and basic text reconstruction.
+- Exact quotation verification against supplied source text.
+- Quote length validation (5–50 words).
+- Backend health-check and HTTP API endpoints.
 
-### Evidence Retrieval
+### Planned
 
-- Identification of relevant concepts and claims.
-- Semantic search.
-- Candidate evidence retrieval.
-- Evidence verification.
-- Exact quotation extraction.
-
-### APA 7
-
-- Parenthetical citations.
-- Bibliographic references.
-- Author and publication year extraction.
-- PDF page identification.
-- Website source identification.
-
-### Reliability
-
-- Source traceability.
-- Exact quotation verification.
-- Rejection of unsupported evidence.
-- Structured processing results.
-
----
+- General website content extraction (HTML pages).
+- Claim detection and semantic evidence retrieval.
+- Evidence ranking and source traceability across the complete workflow.
+- APA 7 parenthetical citations and bibliographic references.
+- End-to-end analysis interface.
 
 ## Technology Stack
 
 ### Frontend
-
-#### Current
 
 - React
 - Vite
 - TypeScript
 - ESLint
 - Prettier
-
-#### Planned
-
-- Tailwind CSS
-- TanStack Query
-- React Hook Form
-- Zod
-- Axios
+- Vitest tooling (configured; no dedicated frontend test suite yet)
 
 ### Backend
 
-#### Current
-
-- Node.js
-- Express
+- Node.js 20 or later
+- Express 5
 - TypeScript
 - tsx
+- Zod
+- Multer
+- Vitest
+- Supertest
 - ESLint
 - Prettier
-- Vitest
 
-#### Planned
+### Source Processing
 
-- Application services
-- Backend domain modules
-- Data access layer
-- PostgreSQL integration
-- pgvector integration
+- pdfjs-dist for PDF text extraction.
+- undici and ipaddr.js for controlled PDF downloads from URLs.
 
-### Document Processing
+### Planned Technologies
 
-#### Planned
-
-- pdfjs-dist
-- Mozilla Readability
-- Cheerio
-
-### Data
-
-#### Planned
-
-- PostgreSQL
-- pgvector
-
-### AI and Retrieval
-
-#### Planned
-
-- Transformers.js
-- Vector embeddings
-- Retrieval-Augmented Generation
-- Pluggable AI provider architecture
-
----
+- Mozilla Readability and Cheerio for general website extraction.
+- PostgreSQL and pgvector.
+- Embeddings and semantic retrieval.
+- AI provider integration and APA 7 generation.
 
 ## Architecture
 
-CiteSniff separates the HTTP layer from the application and domain logic.
+CiteSniff currently has a React client and an Express API. The backend contains HTTP routes, input schemas, domain-level quotation verification, and source-processing services. PostgreSQL, vector search, and the full application workflow are not implemented yet.
 
 ```text
-┌──────────────────────────────────────────────┐
-│                  Frontend                    │
-│             React + TypeScript               │
-└──────────────────────┬───────────────────────┘
-                       │
-                       │ HTTP API
-                       ▼
-┌──────────────────────────────────────────────┐
-│                  Express                     │
-│              HTTP / API Layer                │
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────┐
-│                Future Application                   │
-│                Services                      │
-├──────────────────────────────────────────────┤
-│ Source Processing                            │
-│ Evidence Retrieval                           │
-│ Evidence Verification                        │
-│ Citation Generation                          │
-│ Reference Generation                         │
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────┐
-│                 Future Data Layer                   │
-│            PostgreSQL + pgvector             │
-└──────────────────────────────────────────────┘
+Client (React + TypeScript)
+          │
+          │ HTTP
+          ▼
+Express API
+  ├── Health route
+  ├── Source routes
+  └── Evidence verification route
+          │
+          ├── Source-processing services
+          │     ├── PDF download
+          │     └── PDF text extraction
+          │
+          └── Analysis domain
+                ├── Text normalization
+                └── Quote verification
 ```
 
-Long-running document processing will be separated from the HTTP request lifecycle as the application evolves.
-
----
+The HTTP application configuration is separated from server startup so that routes can be tested without opening a network listener.
 
 ## Project Structure
 
 ```text
 client/
-├── package.json
-├── src/
-└── ...
+└── src/
+    ├── App.tsx
+    ├── index.css
+    └── main.tsx
 
 server/
 ├── src/
-│   ├── domain/
-│   │   └── analysis/
-│   │       └── verifyQuote.ts
+│   ├── domain/analysis/
+│   │   ├── normalizeText.ts
+│   │   └── verifyQuote.ts
 │   ├── routes/
-│   │   └── health.ts
+│   │   ├── evidence.ts
+│   │   ├── health.ts
+│   │   └── sources.ts
+│   ├── schemas/sourceUrl.ts
+│   ├── services/sourceProcessing/
+│   │   ├── downloadPdfFromUrl.ts
+│   │   └── extractPdfText.ts
 │   ├── app.ts
 │   └── server.ts
-├── tests/
-│   └── unit/
-│       └── analysis/
-│           └── verifyQuote.test.ts
-├── eslint.config.js
-├── package.json
-└── tsconfig.json
+└── tests/
+    ├── fixtures/
+    ├── integration/
+    └── unit/
 ```
 
-The dist/ directory generated by the backend TypeScript build is a build artifact and is not part of the source architecture.
+Build output such as `server/dist/` is generated and is not part of the source architecture.
 
 ## Development
 
@@ -302,25 +243,24 @@ npm run test:watch
 
 The backend development server runs with **tsx** and starts the Express application from **server/src/server.ts**.
 
-The backend currently exposes a health-check endpoint:
+## API
 
-```code
-GET /health
-```
+The backend currently exposes these endpoints:
 
-A successful response is:
+| Method | Endpoint               | Purpose                                                                                                                   |
+| ------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/health`              | Backend health check.                                                                                                     |
+| `POST` | `/api/sources/pdf`     | Upload a PDF as multipart form data using the `file` field (maximum 10 MB) and extract page text.                         |
+| `POST` | `/api/sources/url`     | Download a PDF from an HTTP or HTTPS URL and extract page text. This endpoint does not yet extract general HTML webpages. |
+| `POST` | `/api/evidence/verify` | Verify that a 5–50-word quotation occurs in the supplied source text.                                                     |
 
-```code
-{
-  "status": "ok"
-}
-```
+Successful PDF processing returns the page count and an array of page numbers with extracted text. The verification endpoint returns a `verified` boolean. See the backend source and tests for request validation and error responses.
+
+---
 
 ## Testing
 
-CiteSniff uses automated tests to protect important domain behavior.
-
-The **Backend** uses Vitest to test domain logic independently from Express.
+The backend uses Vitest for unit and integration tests, with Supertest for HTTP endpoint testing. The test suite covers quotation verification, PDF extraction, PDF URL download behavior, and the source and evidence API routes.
 
 Run the backend tests:
 
@@ -335,9 +275,7 @@ Run tests in watch mode:
 npm run test:watch
 ```
 
-The current testing covers quote verification rules.
-
-The **Frontend** currently has no dedicated Vitest test suite. Its available validation commands include linting and production builds.
+The frontend currently has no dedicated test cases. Its validation commands are:
 
 ```bash
 cd client
@@ -345,65 +283,7 @@ npm run lint
 npm run build
 ```
 
-### Code Quality
-
-Both applications use ESLint and Prettier as development tooling.
-
-#### Frontend
-
-Run linting:
-
-```bash
-cd client
-npm run lint
-```
-
-Format the code:
-
-```bash
-npm run format
-```
-
-Verify formatting:
-
-```bash
-npm run format:check
-```
-
-Production build verification:
-
-```bash
-npm run build
-```
-
-#### Backend
-
-Run linting:
-
-```bash
-cd server
-npm run lint
-```
-
-Format the code:
-
-```bash
-npm run format
-```
-
-Build the backend:
-
-```bash
-npm run build
-```
-
-The backend uses ESLint's modern flat configuration through eslint.config.js.
-
-Generated files in dist/ are excluded from ESLint because they are build artifacts rather than source code.
-
-The project uses .gitattributes to normalize text-file handling across development environments.
-
----
+Both applications use ESLint and Prettier. Each application manages its own dependencies and scripts. Run commands from the corresponding `client/` or `server/` directory.
 
 ## Documentation
 
@@ -413,7 +293,7 @@ Project documentation is organized by responsibility.
 
 Contains the problem definition, requirements, challenges, and roadmap.
 
-### Architecture
+### Architecture Documentation
 
 Contains system architecture, data flow, and application architecture documentation.
 
@@ -421,7 +301,7 @@ Contains system architecture, data flow, and application architecture documentat
 
 Contains Architecture Decision Records (ADRs) explaining important technical choices.
 
-### Development
+### Development Documentation
 
 Contains the engineering journal documenting the implementation process, challenges, solutions, testing, and lessons learned.
 
@@ -446,90 +326,51 @@ CiteSniff is developed around the following principles:
 
 ## Project Status
 
-CiteSniff is currently under active development.
+CiteSniff is under active development. The current implementation provides a minimal React client and a working Express backend with PDF ingestion, PDF text extraction, and quotation verification endpoints.
 
-The repository foundation, frontend and backend application have been initialized.
-
-Current development work includes:
-
-Frontend foundation.
-Frontend development tooling.
-Code formatting.
-Linting.
-Automated testing.
-Initial evidence-verification domain logic.
-Backend TypeScript and Express foundation.
-Backend development runtime.
-Backend development tooling.
-Backend architecture documentation.
-Backend runtime validation.
-
-The project is being built incrementally, with each development stage documented through technical decisions, implementation notes, tests, and Git commits.
-
----
+The full evidence-retrieval workflow, general website extraction, persistent storage, and APA 7 generation are not yet implemented.
 
 ## Roadmap
 
 ### Foundation
 
-- [✔] Repository initialization
-- [✔] Frontend initialization
-- [✔] Frontend development tooling
-- [✔] Code formatting
-- [✔] Frontend testing infrastructure
-- [✔] Initial evidence verification logic
-- [✔] Backend initialization
-- [✔] Backend Development tooling
-- [✔] Architecture documentation
+- [x] Repository and frontend initialization
+- [x] Frontend and backend development tooling
+- [x] Express backend foundation and health endpoint
+- [x] Backend unit and integration testing
+- [x] Evidence verification in the backend
 
-### Source Processing
+### Source Processing Milestones
 
-- [ ] PDF upload
-- [ ] PDF text extraction
-- [ ] Page preservation
-- [ ] Website extraction
-- [ ] Source metadata
+- [x] PDF file upload
+- [x] PDF text extraction
+- [x] PDF page preservation and text reconstruction
+- [x] PDF download from a URL with input and download safeguards
+- [ ] General website (HTML) extraction
+- [ ] Source metadata extraction
 
 ### Evidence Retrieval
 
+- [ ] Claim detection
 - [ ] Text chunking
-- [ ] Embeddings
-- [ ] Vector search
-- [ ] Candidate retrieval
-- [ ] Evidence ranking
+- [ ] Embeddings and vector search
+- [ ] Candidate retrieval and evidence ranking
 
-### Verification
+### Verification and APA 7
 
-- [✔] Exact quotation verification
-- [✔] Quote length validation
-- [ ] Source traceability
-- [ ] Evidence confidence
-
-### APA 7
-
+- [x] Exact quotation verification
+- [x] Quote length validation
+- [ ] End-to-end source traceability and evidence confidence
 - [ ] Parenthetical citation generation
-- [ ] Reference generation
-- [ ] PDF page support
-- [ ] Website citation support
+- [ ] Bibliographic reference generation
 
-### Application
+### Application and Production
 
-- [ ] User interface
-- [ ] Source upload
-- [ ] Analysis workflow
-- [ ] Evidence results
-- [ ] Error states
-
-### Production
-
-- [ ] Authentication
+- [ ] Complete user interface and analysis workflow
 - [ ] Database persistence
-- [ ] Security hardening
-- [ ] Observability
-- [ ] Deployment
-- [ ] Performance optimization
-
----
+- [ ] Authentication
+- [ ] Background processing
+- [ ] Observability, deployment, and production hardening
 
 ## License
 
